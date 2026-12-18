@@ -11,12 +11,13 @@ import {
 } from 'lucide-react';
 import { useAppData } from './hooks/useAppData';
 import { OverviewDashboard } from './components/OverviewDashboard';
+import { CurriculumMatrix } from './components/CurriculumMatrix';
 
 type TabId = 'dashboard' | 'curriculum' | 'projects' | 'progress' | 'settings';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('dashboard');
-  const { data, exportData } = useAppData();
+  const { data, exportData, updateTopicCoreStatus, updateTopicLaterDepthStatus } = useAppData();
 
   const navItems: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -124,6 +125,12 @@ export default function App() {
               <OverviewDashboard
                 data={data}
                 onNavigate={(tab) => setActiveTab(tab)}
+              />
+            ) : activeTab === 'curriculum' ? (
+              <CurriculumMatrix
+                topics={data.topics}
+                onUpdateCoreStatus={updateTopicCoreStatus}
+                onUpdateLaterDepthStatus={updateTopicLaterDepthStatus}
               />
             ) : (
               <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80">
