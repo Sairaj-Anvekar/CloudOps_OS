@@ -82,28 +82,32 @@ ${reflectionsText || 'None.'}`;
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={onBack}
-          className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] text-xs font-medium text-zinc-300 hover:text-white transition-all cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4"/>
-          Back to All Projects
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Repository
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={project.status}
             onChange={(e) => onUpdateStatus(project.id, e.target.value as ProjectStatus)}
-            className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-200 focus:outline-none focus:border-sky-500/50 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.09] text-xs font-medium text-zinc-200 focus:outline-none focus:border-sky-400/50 cursor-pointer"
           >
-            <option value="not_started">Status: Not Started</option>
-            <option value="in_progress">Status: In Progress</option>
-            <option value="completed">Status: Completed</option>
+            <option value="not_started" className="bg-zinc-950">Status: Not Started</option>
+            <option value="in_progress" className="bg-zinc-950">Status: In Progress</option>
+            <option value="completed" className="bg-zinc-950">Status: Completed</option>
           </select>
 
           <button
             onClick={copyReportForClaude}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-xs font-medium text-sky-300 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-sky-400/20 to-cyan-400/15 hover:from-sky-400/30 hover:to-cyan-400/25 border border-sky-400/30 text-xs font-semibold text-sky-300 transition-all cursor-pointer"
           >
-            {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-400"/> : <Copy className="w-3.5 h-3.5"/>}
+            {copiedReport ? (
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
             {copiedReport ? 'Copied Report!' : 'Copy Report for Claude'}
           </button>
 
@@ -114,43 +118,48 @@ ${reflectionsText || 'None.'}`;
                 onBack();
               }
             }}
-            className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.07] text-zinc-500 hover:text-red-400 hover:border-red-500/30 hover:bg-red-500/10 transition-all cursor-pointer"
             title="Delete Project"
           >
-            <Trash2 className="w-4 h-4"/>
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Hero Project Header Card */}
-      <div className="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-          <div className="space-y-2.5">
+      {/* Machined Hero Header Card */}
+      <div className="glass-card rounded-2xl p-6 sm:p-7 space-y-6 relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400/80 via-emerald-400/50 to-transparent" />
+        <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
+
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 relative z-10">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-[11px] font-semibold text-sky-400">
+              <span className="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/30 font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-300">
                 {project.category || 'Cloud'}
               </span>
               {(project.tags || []).map((tag) => (
                 <span
                   key={tag}
-                  className="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 font-mono text-[11px] text-zinc-400"
+                  className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] text-zinc-300"
                 >
                   {tag}
                 </span>
               ))}
             </div>
-            <h1 className="text-xl font-bold text-zinc-100 tracking-tight">{project.title}</h1>
+
+            <h1 className="text-2xl font-bold text-white tracking-tight">{project.title}</h1>
+
             <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
               <span className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-zinc-500"/>
+                <Clock className="w-3.5 h-3.5 text-sky-400/80" />
                 {project.estimatedTime}
               </span>
               <span className="flex items-center gap-1.5">
-                <Server className="w-3.5 h-3.5 text-zinc-500"/>
+                <Server className="w-3.5 h-3.5 text-emerald-400/80" />
                 {project.environment}
               </span>
               <span className="flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5 text-zinc-500"/>
+                <Cpu className="w-3.5 h-3.5 text-amber-400/80" />
                 {project.ramDiskBudget}
               </span>
             </div>
@@ -158,9 +167,9 @@ ${reflectionsText || 'None.'}`;
 
           {/* GitHub Repo Linker */}
           <div className="w-full lg:w-80 space-y-1.5">
-            <label className="text-[11px] text-zinc-500 font-medium flex items-center gap-1.5">
-              <GitBranch className="w-3.5 h-3.5"/>
-              Public GitHub Repository
+            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <GitBranch className="w-3.5 h-3.5 text-zinc-300" />
+              Public Repository
             </label>
             <div className="flex gap-1.5">
               <input
@@ -168,17 +177,17 @@ ${reflectionsText || 'None.'}`;
                 value={project.githubUrl}
                 onChange={(e) => onUpdateProject(project.id, { githubUrl: e.target.value })}
                 placeholder="https://github.com/you/project-repo"
-                className="flex-1 px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-sky-500/50"
+                className="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/[0.09] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-sky-400/50 transition-colors"
               />
               {project.githubUrl && (
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center"
+                  className="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.09] text-zinc-200 flex items-center transition-colors"
                   title="Open Repository"
                 >
-                  <ExternalLink className="w-3.5 h-3.5"/>
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
             </div>
@@ -186,55 +195,58 @@ ${reflectionsText || 'None.'}`;
         </div>
 
         {/* Live Progress Bar */}
-        <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+        <div className="space-y-2 pt-4 border-t border-white/[0.07] relative z-10">
           <div className="flex justify-between text-xs">
-            <span className="text-zinc-400">Execution Progress</span>
-            <span className="font-mono text-zinc-300">
-              {progressPct}% ({completedChecks}/{totalChecks} checks)
+            <span className="text-zinc-400 font-medium">Execution Progress</span>
+            <span className="font-mono font-semibold text-zinc-200">
+              {progressPct}%{' '}
+              <span className="text-zinc-500 font-normal">
+                ({completedChecks}/{totalChecks} checks)
+              </span>
             </span>
           </div>
-          <div className="w-full h-2 bg-zinc-950 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-black/60 rounded-full overflow-hidden border border-white/[0.05]">
             <div
-              className="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 rounded-full transition-all duration-500"
               style={{ width: `${progressPct}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Workspace Tabs */}
-      <div className="flex gap-2 border-b border-zinc-800 pb-3">
+      {/* Segmented Workspace Tabs */}
+      <div className="inline-flex p-1 rounded-xl bg-white/[0.03] border border-white/[0.08] gap-1">
         <button
           onClick={() => setTab('brief')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             tab === 'brief'
-              ? 'bg-zinc-800 text-white'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+              ? 'bg-white/[0.1] text-white shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <BookOpen className="w-3.5 h-3.5"/>
+          <BookOpen className="w-3.5 h-3.5 text-sky-400" />
           Brief & Research
         </button>
         <button
           onClick={() => setTab('checklist')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             tab === 'checklist'
-              ? 'bg-zinc-800 text-white'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+              ? 'bg-white/[0.1] text-white shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <CheckSquare className="w-3.5 h-3.5"/>
-          Execution Checklist ({completedChecks}/{totalChecks})
+          <CheckSquare className="w-3.5 h-3.5 text-emerald-400" />
+          Checklist ({completedChecks}/{totalChecks})
         </button>
         <button
           onClick={() => setTab('notes')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
             tab === 'notes'
-              ? 'bg-zinc-800 text-white'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+              ? 'bg-white/[0.1] text-white shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <Terminal className="w-3.5 h-3.5"/>
+          <Terminal className="w-3.5 h-3.5 text-violet-400" />
           Notes & Reflections
         </button>
       </div>
@@ -243,9 +255,9 @@ ${reflectionsText || 'None.'}`;
       {tab === 'brief' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-2 space-y-5">
-            <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                Scenario
+            <div className="glass-card rounded-2xl p-6 space-y-3">
+              <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-sky-400">
+                Engineering Scenario
               </h3>
               <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap">
                 {project.scenario}
@@ -253,14 +265,14 @@ ${reflectionsText || 'None.'}`;
             </div>
 
             {(project.whatYouWillLearn || []).length > 0 && (
-              <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              <div className="glass-card rounded-2xl p-6 space-y-3.5">
+                <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-emerald-400">
                   What You Will Learn
                 </h3>
-                <ul className="space-y-2">
+                <ul className="space-y-2.5">
                   {(project.whatYouWillLearn || []).map((item, idx) => (
-                    <li key={idx} className="text-sm text-zinc-300 flex items-start gap-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
+                    <li key={idx} className="text-sm text-zinc-300 flex items-start gap-3">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] mt-2 shrink-0" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -269,25 +281,25 @@ ${reflectionsText || 'None.'}`;
             )}
           </div>
 
-          <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-3 h-fit">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+          <div className="glass-card rounded-2xl p-6 space-y-3.5 h-fit">
+            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-amber-400">
               Things to Research
             </h3>
             <div className="space-y-2.5">
               {(project.thingsToResearch || []).map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg bg-zinc-950/70 border border-zinc-800/80 space-y-1.5"
+                  className="p-3.5 rounded-xl bg-black/40 border border-white/[0.07] space-y-2"
                 >
                   <p className="text-xs text-zinc-200 leading-relaxed">{item.topic}</p>
                   <span
-                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${
+                    className={`inline-block px-2 py-0.5 rounded-md font-mono text-[10px] font-medium ${
                       item.required
-                        ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                        : 'bg-zinc-800 text-zinc-400'
+                        ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                        : 'bg-white/[0.05] text-zinc-400 border border-white/[0.08]'
                     }`}
                   >
-                    {item.required ? 'Required' : 'Your Choice'}
+                    {item.required ? 'REQUIRED' : 'OPTIONAL'}
                   </span>
                 </div>
               ))}
@@ -303,8 +315,8 @@ ${reflectionsText || 'None.'}`;
       {tab === 'checklist' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Requirements */}
-          <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+          <div className="glass-card rounded-2xl p-6 space-y-3.5">
+            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-sky-400">
               Requirements
             </h3>
             <div className="space-y-2">
@@ -314,16 +326,16 @@ ${reflectionsText || 'None.'}`;
                   <button
                     key={idx}
                     onClick={() => onToggleChecklist(project.id, 'checkedRequirements', idx)}
-                    className={`w-full text-left p-3 rounded-lg border flex items-start gap-3 transition-colors cursor-pointer ${
+                    className={`w-full text-left p-3.5 rounded-xl border flex items-start gap-3 transition-all cursor-pointer ${
                       checked
-                        ? 'bg-emerald-500/5 border-emerald-500/30 text-zinc-400 line-through'
-                        : 'bg-zinc-950/60 border-zinc-800/80 text-zinc-200 hover:border-zinc-700'
+                        ? 'bg-emerald-500/[0.07] border-emerald-500/30 text-zinc-400 line-through'
+                        : 'bg-black/40 border-white/[0.07] text-zinc-200 hover:border-sky-400/30 hover:bg-white/[0.03]'
                     }`}
                   >
                     {checked ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"/>
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                     ) : (
-                      <Circle className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5"/>
+                      <Circle className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5" />
                     )}
                     <span className="text-xs leading-relaxed">{item}</span>
                   </button>
@@ -334,8 +346,8 @@ ${reflectionsText || 'None.'}`;
 
           {/* Done When + Cleanup */}
           <div className="space-y-5">
-            <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            <div className="glass-card rounded-2xl p-6 space-y-3.5">
+              <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-emerald-400">
                 Done When (Verification)
               </h3>
               <div className="space-y-2">
@@ -345,16 +357,16 @@ ${reflectionsText || 'None.'}`;
                     <button
                       key={idx}
                       onClick={() => onToggleChecklist(project.id, 'checkedDoneWhen', idx)}
-                      className={`w-full text-left p-3 rounded-lg border flex items-start gap-3 transition-colors cursor-pointer ${
+                      className={`w-full text-left p-3.5 rounded-xl border flex items-start gap-3 transition-all cursor-pointer ${
                         checked
-                          ? 'bg-emerald-500/5 border-emerald-500/30 text-zinc-400 line-through'
-                          : 'bg-zinc-950/60 border-zinc-800/80 text-zinc-200 hover:border-zinc-700'
+                          ? 'bg-emerald-500/[0.07] border-emerald-500/30 text-zinc-400 line-through'
+                          : 'bg-black/40 border-white/[0.07] text-zinc-200 hover:border-emerald-400/30 hover:bg-white/[0.03]'
                       }`}
                     >
                       {checked ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"/>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                       ) : (
-                        <Circle className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5"/>
+                        <Circle className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5" />
                       )}
                       <span className="text-xs leading-relaxed">{item}</span>
                     </button>
@@ -363,8 +375,8 @@ ${reflectionsText || 'None.'}`;
               </div>
             </div>
 
-            <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+            <div className="glass-card rounded-2xl p-6 space-y-3.5">
+              <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-amber-400">
                 README & Cleanup
               </h3>
               <div className="space-y-2">
@@ -374,16 +386,16 @@ ${reflectionsText || 'None.'}`;
                     <button
                       key={idx}
                       onClick={() => onToggleChecklist(project.id, 'checkedCleanup', idx)}
-                      className={`w-full text-left p-3 rounded-lg border flex items-start gap-3 transition-colors cursor-pointer ${
+                      className={`w-full text-left p-3.5 rounded-xl border flex items-start gap-3 transition-all cursor-pointer ${
                         checked
-                          ? 'bg-emerald-500/5 border-emerald-500/30 text-zinc-400 line-through'
-                          : 'bg-zinc-950/60 border-zinc-800/80 text-zinc-200 hover:border-zinc-700'
+                          ? 'bg-emerald-500/[0.07] border-emerald-500/30 text-zinc-400 line-through'
+                          : 'bg-black/40 border-white/[0.07] text-zinc-200 hover:border-amber-400/30 hover:bg-white/[0.03]'
                       }`}
                     >
                       {checked ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"/>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                       ) : (
-                        <Circle className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5"/>
+                        <Circle className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5" />
                       )}
                       <span className="text-xs leading-relaxed">{item}</span>
                     </button>
@@ -398,37 +410,39 @@ ${reflectionsText || 'None.'}`;
       {/* TAB 3: NOTES & REFLECTIONS */}
       {tab === 'notes' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+          <div className="glass-card rounded-2xl p-6 space-y-3">
+            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-sky-400">
               Engineering & Troubleshooting Log
             </h3>
             <p className="text-xs text-zinc-500">
               Record commands you ran, errors you hit, and how you diagnosed them. Auto-saves offline.
             </p>
             <textarea
-              rows={12}
+              rows={13}
               value={project.personalNotes}
               onChange={(e) => onUpdateProject(project.id, { personalNotes: e.target.value })}
-              placeholder="e.g. Hit permission denied on /opt/healthcheck because..."
-              className="w-full p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-sky-500/50"
+              placeholder="$ sudo systemctl status healthcheck
+Hit permission denied on /opt/healthcheck because..."
+              className="w-full p-4 rounded-xl bg-black/55 border border-white/[0.08] font-mono text-xs text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-sky-400/50 transition-colors"
             />
           </div>
 
-          <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-violet-400">
+          <div className="glass-card rounded-2xl p-6 space-y-4">
+            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-widest text-violet-400">
               Reflection Questions
             </h3>
             {(project.reflect || []).map((question, idx) => (
-              <div key={idx} className="space-y-1.5">
-                <label className="block text-xs font-medium text-zinc-200">
-                  {idx + 1}. {question}
+              <div key={idx} className="space-y-2">
+                <label className="block text-xs font-medium text-zinc-200 leading-relaxed">
+                  <span className="font-mono text-violet-400 mr-1.5">0{idx + 1}.</span>
+                  {question}
                 </label>
                 <textarea
                   rows={3}
                   value={project.reflectionAnswers[idx] || ''}
                   onChange={(e) => onUpdateReflection(project.id, idx, e.target.value)}
                   placeholder="Write your answer in your own words..."
-                  className="w-full p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-violet-500/50"
+                  className="w-full p-3.5 rounded-xl bg-black/50 border border-white/[0.08] text-xs text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-violet-400/50 transition-colors"
                 />
               </div>
             ))}
