@@ -69,10 +69,15 @@ export function useSnippets() {
     setSnippets((prev) => prev.filter((s) => s.id !== id));
   };
 
+  const replaceSnippets = (next: SnippetEntry[]) => {
+    setSnippets(next);
+  };
+
   return {
     snippets,
     addSnippet,
     loadStarterPack,
     deleteSnippet,
+    replaceSnippets,
   };
 }

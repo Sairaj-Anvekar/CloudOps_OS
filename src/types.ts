@@ -52,3 +52,12 @@ export interface SnippetEntry {
   tags: string[];
   createdAt: string;
 }
+
+export interface WorkspaceBackup {
+  schemaVersion: number;
+  app: 'CloudOps OS';
+  exportedAt: string;
+  projects: StoredProject[];
+  snippets: SnippetEntry[];
+  profile: ProfileSettings;
+}

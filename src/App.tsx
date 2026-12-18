@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import type { ChangeEvent } from 'react';
 import {
   Cloud,
@@ -8,6 +8,7 @@ import {
   Upload,
   FolderKanban,
   CheckCircle2,
+  AlertCircle,
   Clock,
   Sparkles,
   Layers,
@@ -22,6 +23,7 @@ import { ProjectWorkspace } from './components/ProjectWorkspace';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { useSnippets } from './hooks/useSnippets';
 import { SnippetVault } from './components/SnippetVault';
+import { exportWorkspaceBackup, parseWorkspaceBackup } from './utils/backup';
 import type { ProjectStatus } from './types';
 
 export default function App() {
@@ -34,18 +36,36 @@ export default function App() {
     toggleChecklist,
     updateReflection,
     deleteProject,
-    exportBackup,
-    importBackup,
+    replaceProjects,
   } = useProjects();
 
-  const { profile, updateProfile } = useProfile();
-  const { snippets, addSnippet, loadStarterPack, deleteSnippet } = useSnippets();
+  const { profile, updateProfile, replaceProfile } = useProfile();
+  const { snippets, addSnippet, loadStarterPack, deleteSnippet, replaceSnippets } =
+    useSnippets();
   const [viewMode, setViewMode] = useState<'workspace' | 'vault' | 'portfolio'>('workspace');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
   const backupInputRef = useRef<HTMLInputElement>(null);
+  const [backupNotice, setBackupNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!backupNotice) return;
+    const timer = window.setTimeout(() => setBackupNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [backupNotice]);
+
+  const handleFullExport = () => {
+    exportWorkspaceBackup(projects, snippets, profile);
+    setBackupNotice({
+      type: 'success',
+      text: `Backed up ${projects.length} projects, ${snippets.length} snippets & profile.`,
+    });
+  };
 
   const selectedProject = projects.find((p) => p.id === selectedId) || null;
 
@@ -77,8 +97,41 @@ export default function App() {
 
   const handleBackupUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) importBackup(file);
     e.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const result = parseWorkspaceBackup(String(ev.target?.result ?? ''));
+      if (!result.ok) {
+        setBackupNotice({ type: 'error', text: result.error });
+        return;
+      }
+
+      const promptMsg =
+        result.format === 'unified'
+          ? `Restore ${result.projects.length} projects, ${result.snippets.length} snippets${
+              result.profile ? ', and profile' : ''
+            }? This replaces your current local data.`
+          : `Legacy backup detected (${result.projects.length} projects). Replace your current projects? Your snippets and profile will stay untouched.`;
+
+      if (!window.confirm(promptMsg)) return;
+
+      replaceProjects(result.projects);
+      if (result.format === 'unified') {
+        replaceSnippets(result.snippets);
+        if (result.profile) replaceProfile(result.profile);
+      }
+      setSelectedId(null);
+      setBackupNotice({
+        type: 'success',
+        text:
+          result.format === 'unified'
+            ? `Restored ${result.projects.length} projects & ${result.snippets.length} snippets.`
+            : `Restored ${result.projects.length} projects (legacy backup).`,
+      });
+    };
+    reader.readAsText(file);
   };
 
   return (
@@ -181,21 +234,40 @@ export default function App() {
           </div>
         </div>
 
-        {/* Bottom Local Backup Controls */}
-        <div className="pt-4 border-t border-zinc-800/80 space-y-2">
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              onClick={exportBackup}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 transition-colors cursor-pointer"
+        {/* Bottom Storage Controls */}
+        <div className="pt-4 border-t border-white/[0.07] space-y-2.5">
+          {backupNotice && (
+            <div
+              className={`px-2.5 py-2 rounded-lg border text-[11px] flex items-start gap-2 leading-snug ${
+                backupNotice.type === 'success'
+                  ? 'bg-emerald-500/10 border-emerald-400/25 text-emerald-300'
+                  : 'bg-red-500/10 border-red-400/25 text-red-300'
+              }`}
             >
-              <Download className="w-3.5 h-3.5"/>
+              {backupNotice.type === 'success' ? (
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              )}
+              <span>{backupNotice.text}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={handleFullExport}
+              title="Export Projects, Snippets, and Profile"
+              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] text-[11px] font-medium text-zinc-300 transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-sky-400" />
               Backup
             </button>
             <button
               onClick={() => backupInputRef.current?.click()}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 transition-colors cursor-pointer"
+              title="Restore from a full or legacy JSON backup"
+              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] text-[11px] font-medium text-zinc-300 transition-colors cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5"/>
+              <Upload className="w-3.5 h-3.5 text-emerald-400" />
               Restore
             </button>
             <input
@@ -206,8 +278,8 @@ export default function App() {
               className="hidden"
             />
           </div>
-          <p className="text-[10px] text-center text-zinc-600">
-            100% Offline • Saved Locally
+          <p className="text-[10px] font-mono text-center text-zinc-500">
+            {projects.length} PROJ • {snippets.length} SNIP • OFFLINE
           </p>
         </div>
       </aside>

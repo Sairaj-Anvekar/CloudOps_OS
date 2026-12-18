@@ -35,5 +35,9 @@ export function useProfile() {
     setProfile((prev) => ({ ...prev, ...patch }));
   };
 
-  return { profile, updateProfile };
+  const replaceProfile = (next: ProfileSettings) => {
+    setProfile(next);
+  };
+
+  return { profile, updateProfile, replaceProfile };
 }

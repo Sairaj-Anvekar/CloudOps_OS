@@ -143,31 +143,8 @@ export function useProjects() {
     setProjects((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const exportBackup = () => {
-    const blob = new Blob([JSON.stringify(projects, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `cloudops-workspace-backup-${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const importBackup = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const parsed = JSON.parse(e.target?.result as string);
-        if (Array.isArray(parsed)) {
-          setProjects(parsed as StoredProject[]);
-        } else {
-          alert('Backup file must contain a JSON array of projects.');
-        }
-      } catch {
-        alert('Could not parse backup JSON file.');
-      }
-    };
-    reader.readAsText(file);
+  const replaceProjects = (next: StoredProject[]) => {
+    setProjects(next);
   };
 
   return {
@@ -179,7 +156,6 @@ export function useProjects() {
     toggleChecklist,
     updateReflection,
     deleteProject,
-    exportBackup,
-    importBackup,
+    replaceProjects,
   };
 }
