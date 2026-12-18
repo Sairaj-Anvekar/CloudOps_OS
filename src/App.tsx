@@ -13,12 +13,15 @@ import {
   Layers,
   LayoutGrid,
   Globe,
+  Terminal,
 } from 'lucide-react';
 import { useProjects } from './hooks/useProjects';
 import { useProfile } from './hooks/useProfile';
 import { ImportModal } from './components/ImportModal';
 import { ProjectWorkspace } from './components/ProjectWorkspace';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
+import { useSnippets } from './hooks/useSnippets';
+import { SnippetVault } from './components/SnippetVault';
 import type { ProjectStatus } from './types';
 
 export default function App() {
@@ -36,7 +39,8 @@ export default function App() {
   } = useProjects();
 
   const { profile, updateProfile } = useProfile();
-  const [viewMode, setViewMode] = useState<'workspace' | 'portfolio'>('workspace');
+  const { snippets, addSnippet, loadStarterPack, deleteSnippet } = useSnippets();
+  const [viewMode, setViewMode] = useState<'workspace' | 'vault' | 'portfolio'>('workspace');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -96,31 +100,41 @@ export default function App() {
             </div>
           </button>
 
-          {/* Mode Switcher */}
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-zinc-900 border border-zinc-800">
-            <button
-              onClick={() => { setViewMode('workspace'); setSelectedId(null); }}
-              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                viewMode === 'workspace'
-                  ? 'bg-zinc-800 text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              Workspace
-            </button>
-            <button
-              onClick={() => { setViewMode('portfolio'); setSelectedId(null); }}
-              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                viewMode === 'portfolio'
-                  ? 'bg-zinc-800 text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Globe className="w-3.5 h-3.5" />
-              Portfolio
-            </button>
-          </div>
+          {/* Primary Navigation */}
+          <nav className="space-y-1">
+            {[
+              { id: 'workspace' as const, label: 'Workspace', icon: LayoutGrid },
+              { id: 'vault' as const, label: 'Snippet Vault', icon: Terminal, count: snippets.length },
+              { id: 'portfolio' as const, label: 'Portfolio', icon: Globe },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = viewMode === item.id && !selectedId;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setViewMode(item.id);
+                    setSelectedId(null);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                    active
+                      ? 'bg-white/[0.09] text-white border border-white/[0.1] shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="w-3.5 h-3.5 text-sky-400" />
+                    {item.label}
+                  </span>
+                  {item.count !== undefined && item.count > 0 && (
+                    <span className="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[10px] text-zinc-400">
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
           {/* Primary Action */}
           <button
@@ -210,6 +224,13 @@ export default function App() {
               onToggleChecklist={toggleChecklist}
               onUpdateReflection={updateReflection}
               onDelete={deleteProject}
+            />
+          ) : viewMode === 'vault' ? (
+            <SnippetVault
+              snippets={snippets}
+              onAddSnippet={addSnippet}
+              onLoadStarterPack={loadStarterPack}
+              onDeleteSnippet={deleteSnippet}
             />
           ) : viewMode === 'portfolio' ? (
             <PortfolioShowcase

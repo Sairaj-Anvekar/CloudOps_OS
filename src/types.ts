@@ -41,3 +41,13 @@ export interface ProfileSettings {
   githubUrl: string;
   linkedinUrl: string;
 }
+
+export interface SnippetEntry {
+  id: string;
+  title: string;
+  category: string;
+  command: string;
+  notes: string;
+  tags: string[];
+  createdAt: string;
+}
