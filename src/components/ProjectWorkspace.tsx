@@ -14,7 +14,11 @@ import {
   Check,
   Trash2,
   GitBranch,
+  Edit3,
+  FileDown,
+  FolderOpen,
 } from 'lucide-react';
+import { EditProjectModal } from './EditProjectModal';
 import type { ProjectStatus, StoredProject } from '../types';
 
 interface ProjectWorkspaceProps {
@@ -44,6 +48,7 @@ export function ProjectWorkspace({
 }: ProjectWorkspaceProps) {
   const [tab, setTab] = useState<WorkspaceTab>('brief');
   const [copiedReport, setCopiedReport] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   const reqs = project.requirements || [];
   const doneWhen = project.doneWhen || [];
@@ -76,6 +81,50 @@ ${reflectionsText || 'None.'}`;
     setTimeout(() => setCopiedReport(false), 2000);
   };
 
+  const downloadReadme = () => {
+    const reqList = reqs
+      .map((r, i) => `- [${project.checkedRequirements.includes(i) ? 'x' : ' '}] ${r}`)
+      .join('\n');
+    const verifyList = doneWhen
+      .map((d, i) => `- [${project.checkedDoneWhen.includes(i) ? 'x' : ' '}] ${d}`)
+      .join('\n');
+    const learnList = (project.whatYouWillLearn || []).map((l) => `- ${l}`).join('\n');
+    const reflectList = (project.reflect || [])
+      .map((q, i) => `**${i + 1}. ${q}**\n${project.reflectionAnswers[i] || '_Pending reflection._'}`)
+      .join('\n\n');
+
+    const md = `# ${project.title}
+
+> **Category:** ${project.category || 'Cloud'} | **Environment:** ${project.environment || 'Local Lab'} | **Tags:** ${(project.tags || []).map((t) => `\`${t}\``).join(' ')}
+
+## Scenario
+${project.scenario || '_No scenario provided._'}
+
+## Key Concepts Covered
+${learnList || '- N/A'}
+
+## Requirements & Implementation
+${reqList || '- N/A'}
+
+## Verification (Done When)
+${verifyList || '- N/A'}
+
+## Engineering & Troubleshooting Log
+${project.personalNotes || '_No troubleshooting notes recorded._'}
+
+## Reflections
+${reflectList || '_None._'}
+`;
+
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'README.md';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
@@ -98,6 +147,22 @@ ${reflectionsText || 'None.'}`;
             <option value="in_progress" className="bg-zinc-950">Status: In Progress</option>
             <option value="completed" className="bg-zinc-950">Status: Completed</option>
           </select>
+
+          <button
+            onClick={() => setIsEditOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-medium text-zinc-200 transition-all cursor-pointer"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            Edit
+          </button>
+
+          <button
+            onClick={downloadReadme}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-semibold text-emerald-300 transition-all cursor-pointer"
+          >
+            <FileDown className="w-3.5 h-3.5" />
+            Export README.md
+          </button>
 
           <button
             onClick={copyReportForClaude}
@@ -162,6 +227,12 @@ ${reflectionsText || 'None.'}`;
                 <Cpu className="w-3.5 h-3.5 text-amber-400/80" />
                 {project.ramDiskBudget}
               </span>
+              {project.localPath && (
+                <span className="flex items-center gap-1.5 font-mono text-[11px] text-sky-300/90">
+                  <FolderOpen className="w-3.5 h-3.5 text-sky-400" />
+                  {project.localPath}
+                </span>
+              )}
             </div>
           </div>
 
@@ -451,6 +522,14 @@ Hit permission denied on /opt/healthcheck because..."
             )}
           </div>
         </div>
+      )}
+
+      {isEditOpen && (
+        <EditProjectModal
+          project={project}
+          onClose={() => setIsEditOpen(false)}
+          onSave={(patch) => onUpdateProject(project.id, patch)}
+        />
       )}
     </div>
   );

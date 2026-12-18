@@ -26,6 +26,7 @@ export interface StoredProject extends ImportedProjectJSON {
   importedAt: string;
   status: ProjectStatus;
   githubUrl: string;
+  localPath?: string;
   personalNotes: string;
   checkedRequirements: number[];
   checkedDoneWhen: number[];
