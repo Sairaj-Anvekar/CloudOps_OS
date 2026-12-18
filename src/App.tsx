@@ -11,10 +11,14 @@ import {
   Clock,
   Sparkles,
   Layers,
+  LayoutGrid,
+  Globe,
 } from 'lucide-react';
 import { useProjects } from './hooks/useProjects';
+import { useProfile } from './hooks/useProfile';
 import { ImportModal } from './components/ImportModal';
 import { ProjectWorkspace } from './components/ProjectWorkspace';
+import { PortfolioShowcase } from './components/PortfolioShowcase';
 import type { ProjectStatus } from './types';
 
 export default function App() {
@@ -31,6 +35,8 @@ export default function App() {
     importBackup,
   } = useProjects();
 
+  const { profile, updateProfile } = useProfile();
+  const [viewMode, setViewMode] = useState<'workspace' | 'portfolio'>('workspace');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -89,6 +95,32 @@ export default function App() {
               <p className="text-[11px] text-zinc-500">Local Project Repository</p>
             </div>
           </button>
+
+          {/* Mode Switcher */}
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-zinc-900 border border-zinc-800">
+            <button
+              onClick={() => { setViewMode('workspace'); setSelectedId(null); }}
+              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                viewMode === 'workspace'
+                  ? 'bg-zinc-800 text-white'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              Workspace
+            </button>
+            <button
+              onClick={() => { setViewMode('portfolio'); setSelectedId(null); }}
+              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                viewMode === 'portfolio'
+                  ? 'bg-zinc-800 text-white'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              Portfolio
+            </button>
+          </div>
 
           {/* Primary Action */}
           <button
@@ -178,6 +210,13 @@ export default function App() {
               onToggleChecklist={toggleChecklist}
               onUpdateReflection={updateReflection}
               onDelete={deleteProject}
+            />
+          ) : viewMode === 'portfolio' ? (
+            <PortfolioShowcase
+              profile={profile}
+              projects={projects}
+              onUpdateProfile={updateProfile}
+              onOpenProject={(id) => setSelectedId(id)}
             />
           ) : (
             <div className="space-y-8">

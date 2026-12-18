@@ -32,3 +32,12 @@ export interface StoredProject extends ImportedProjectJSON {
   checkedCleanup: number[];
   reflectionAnswers: Record<number, string>;
 }
+
+export interface ProfileSettings {
+  name: string;
+  headline: string;
+  bio: string;
+  location: string;
+  githubUrl: string;
+  linkedinUrl: string;
+}
