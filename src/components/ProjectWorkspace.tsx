@@ -19,9 +19,11 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { EditProjectModal } from './EditProjectModal';
-import type { ProjectStatus, StoredProject } from '../types';
+import type { ProjectStatus, Session, StoredProject } from '../types';
 
 interface ProjectWorkspaceProps {
+  time: string;
+  sessions: Session[];
   project: StoredProject;
   onBack: () => void;
   onUpdateStatus: (id: string, status: ProjectStatus) => void;
@@ -38,7 +40,7 @@ interface ProjectWorkspaceProps {
 type WorkspaceTab = 'brief' | 'checklist' | 'notes';
 
 export function ProjectWorkspace({
-  project,
+  project, time, sessions,
   onBack,
   onUpdateStatus,
   onUpdateProject,
@@ -60,7 +62,7 @@ export function ProjectWorkspace({
     project.checkedCleanup.length;
   const progressPct = totalChecks > 0 ? Math.round((completedChecks / totalChecks) * 100) : 0;
 
-  const copyReportForClaude = () => {
+  const copyReport = async () => {
     const reflectionsText = (project.reflect || [])
       .map((q, i) => `Q${i + 1}: ${q}\nA${i + 1}: ${project.reflectionAnswers[i] || '(Not answered yet)'}`)
       .join('\n\n');
@@ -70,13 +72,16 @@ export function ProjectWorkspace({
 - **Progress:** ${completedChecks}/${totalChecks} checklist items completed (${progressPct}%)
 - **GitHub Repo:** ${project.githubUrl || 'Not linked yet'}
 
+## Time spent: ${time}
+${sessions.map(s=>s.date+' · '+s.minutes+' min '+s.note).join('\n')}
+
 ## Notes & Troubleshooting Log
 ${project.personalNotes || 'No notes recorded.'}
 
 ## Reflections
 ${reflectionsText || 'None.'}`;
 
-    navigator.clipboard.writeText(report);
+    try { await navigator.clipboard.writeText(report) } catch { alert('Clipboard unavailable. Check your browser permissions.'); return }
     setCopiedReport(true);
     setTimeout(() => setCopiedReport(false), 2000);
   };
@@ -134,7 +139,7 @@ ${reflectList || '_None._'}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] text-xs font-medium text-zinc-300 hover:text-white transition-all cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Repository
+          All projects
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -165,7 +170,7 @@ ${reflectList || '_None._'}
           </button>
 
           <button
-            onClick={copyReportForClaude}
+            onClick={copyReport}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-sky-400/20 to-cyan-400/15 hover:from-sky-400/30 hover:to-cyan-400/25 border border-sky-400/30 text-xs font-semibold text-sky-300 transition-all cursor-pointer"
           >
             {copiedReport ? (
@@ -173,12 +178,12 @@ ${reflectList || '_None._'}
             ) : (
               <Copy className="w-3.5 h-3.5" />
             )}
-            {copiedReport ? 'Copied Report!' : 'Copy Report for Claude'}
+            {copiedReport ? 'Copied Report!' : 'Copy mentor report'}
           </button>
 
           <button
             onClick={() => {
-              if (window.confirm(`Delete "${project.title}" permanently?`)) {
+              if (window.confirm(`Delete "${project.title}" permanently? Its study time will move to general learning.`)) {
                 onDelete(project.id);
                 onBack();
               }
@@ -217,7 +222,7 @@ ${reflectList || '_None._'}
             <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-sky-400/80" />
-                {project.estimatedTime}
+                {project.estimatedTime && project.estimatedTime!=='Unestimated' ? project.estimatedTime + ' estimated · ' : ''}{time} logged
               </span>
               <span className="flex items-center gap-1.5">
                 <Server className="w-3.5 h-3.5 text-emerald-400/80" />
@@ -248,7 +253,7 @@ ${reflectList || '_None._'}
                 value={project.githubUrl}
                 onChange={(e) => onUpdateProject(project.id, { githubUrl: e.target.value })}
                 placeholder="https://github.com/you/project-repo"
-                className="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/[0.09] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-sky-400/50 transition-colors"
+                className="min-w-0 flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/[0.09] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-sky-400/50 transition-colors"
               />
               {project.githubUrl && (
                 <a
@@ -286,7 +291,7 @@ ${reflectList || '_None._'}
       </div>
 
       {/* Segmented Workspace Tabs */}
-      <div className="inline-flex p-1 rounded-xl bg-white/[0.03] border border-white/[0.08] gap-1">
+      <div className="inline-flex flex-wrap p-1 rounded-xl bg-white/[0.03] border border-white/[0.08] gap-1">
         <button
           onClick={() => setTab('brief')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
@@ -479,6 +484,10 @@ ${reflectList || '_None._'}
       )}
 
       {/* TAB 3: NOTES & REFLECTIONS */}
+      {tab === 'notes' && <section className="panel fields">
+        <label>Mentor feedback<textarea rows={4} placeholder="What did you demonstrate independently? What needs another attempt?" value={project.mentorFeedback??''} onChange={e=>onUpdateProject(project.id,{mentorFeedback:e.target.value})}/></label>
+        <small>Private feedback stays out of your README and mentor report.</small>
+      </section>}
       {tab === 'notes' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="glass-card rounded-2xl p-6 space-y-3">
@@ -486,7 +495,7 @@ ${reflectList || '_None._'}
               Engineering & Troubleshooting Log
             </h3>
             <p className="text-xs text-zinc-500">
-              Record commands you ran, errors you hit, and how you diagnosed them. Auto-saves offline.
+              Record commands you ran, errors you hit, and how you diagnosed them. Saved locally. Review these notes for secrets before sharing your README.
             </p>
             <textarea
               rows={13}

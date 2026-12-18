@@ -4,12 +4,13 @@ import { X, Plus, Trash2, Check } from 'lucide-react';
 import type { StoredProject } from '../types';
 
 interface EditProjectModalProps {
+  creating?: boolean;
   project: StoredProject;
   onClose: () => void;
   onSave: (patch: Partial<StoredProject>) => void;
 }
 
-export function EditProjectModal({ project, onClose, onSave }: EditProjectModalProps) {
+export function EditProjectModal({ project, onClose, onSave, creating }: EditProjectModalProps) {
   const [title, setTitle] = useState(project.title);
   const [category, setCategory] = useState(project.category || 'Cloud');
   const [environment, setEnvironment] = useState(project.environment || '');
@@ -19,6 +20,7 @@ export function EditProjectModal({ project, onClose, onSave }: EditProjectModalP
   const [tagsText, setTagsText] = useState((project.tags || []).join(', '));
   const [scenario, setScenario] = useState(project.scenario || '');
   const [requirements, setRequirements] = useState<string[]>(project.requirements || []);
+  const [checked,setChecked] = useState(project.checkedRequirements)
   const [newReq, setNewReq] = useState('');
 
   const handleAddRequirement = () => {
@@ -28,6 +30,7 @@ export function EditProjectModal({ project, onClose, onSave }: EditProjectModalP
   };
 
   const handleRemoveRequirement = (index: number) => {
+    setChecked(prev=>prev.filter(i=>i!==index).map(i=>i>index?i-1:i))
     setRequirements((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -49,7 +52,8 @@ export function EditProjectModal({ project, onClose, onSave }: EditProjectModalP
       localPath: localPath.trim(),
       tags,
       scenario: scenario.trim(),
-      requirements,
+      requirements: newReq.trim() ? [...requirements,newReq.trim()] : requirements,
+      checkedRequirements: checked,
     });
     onClose();
   };
@@ -58,7 +62,7 @@ export function EditProjectModal({ project, onClose, onSave }: EditProjectModalP
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0a0c10] border border-white/[0.1] shadow-2xl">
         <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between sticky top-0 bg-[#0a0c10] z-10">
-          <h3 className="text-sm font-semibold text-white">Edit Project Details</h3>
+          <h3 className="text-sm font-semibold text-white">{creating?'New project':'Edit project details'}</h3>
           <button
             onClick={onClose}
             className="text-zinc-500 hover:text-zinc-200 cursor-pointer"
@@ -209,7 +213,7 @@ export function EditProjectModal({ project, onClose, onSave }: EditProjectModalP
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-zinc-950 text-xs font-bold cursor-pointer"
             >
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-              Save Changes
+              {creating?'Create project':'Save changes'}
             </button>
           </div>
         </form>

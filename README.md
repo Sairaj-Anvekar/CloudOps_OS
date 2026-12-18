@@ -1,78 +1,27 @@
-# React + TypeScript + Vite
+# CloudOps OS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal, local-first project tracker for cloud engineering and DevOps.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 22.15 or newer. From this directory run `npm ci` once, then `npm run dev`. Open [localhost:5173](http://localhost:5173) in the same browser profile each time. If the port is already in use by this project, reuse the existing server.
 
-## React Compiler
+## Track a project
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+1. Choose a starter lab, create a project manually, or paste an assignment using **Import JSON**. **Copy JSON schema** gives you the assignment format for your mentor.
+2. Use **Checklist** for requirements, verification and cleanup. Completing the first item starts the project. Set its status to **Completed** yourself.
+3. Log study sessions from the project or dashboard. The weekly goal uses Monday through Sunday in local time. Edit sessions from the dashboard.
+4. Write notes and reflections, then copy your mentor report. Review notes and outputs for private information before sharing a report or exported README. Mentor feedback stays out of both.
+5. Open **Topics** to browse folders and write Markdown notes. Download individual files or the whole tree as a ZIP.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Data and privacy
 
-## Expanding the ESLint configuration
+Data lives in localStorage on the current browser profile, hostname and port. There is no account or cloud sync. The portfolio is a local preview. Avoid recording secrets, credentials or private keys.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Use **Backup & restore** to download a private JSON file before clearing browser data, changing devices or restoring an older backup. Version 3 includes projects, snippets, profile, sessions, goal, topic files and any previously saved skill ratings and mentor notes. Version 2 backups leave learning records unchanged. Legacy project arrays replace projects only.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Checks
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+- `npm test` runs the local date, progress and backup tests.
+- `npm run lint` runs ESLint.
+- `npm run build` checks TypeScript and creates the production build in `dist`.

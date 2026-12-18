@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useLocalData } from './useLocalData';
 import type { ImportedProjectJSON, ProjectStatus, StoredProject } from '../types';
 
 const STORAGE_KEY = 'cloudops_os_projects_v2';
 
-const SAMPLE_PROJECT: ImportedProjectJSON = {
+export const SAMPLE_PROJECT: ImportedProjectJSON = {
   title: 'Linux Service Hardening & systemd Recovery Lab',
   category: 'Cloud',
   tags: ['F2', 'F9', 'Linux', 'systemd'],
@@ -44,7 +44,7 @@ const SAMPLE_PROJECT: ImportedProjectJSON = {
   ],
 };
 
-function hydrateProject(raw: ImportedProjectJSON): StoredProject {
+export function hydrateProject(raw: ImportedProjectJSON): StoredProject {
   return {
     title: raw.title || 'Untitled Project',
     category: raw.category || 'Cloud',
@@ -60,6 +60,7 @@ function hydrateProject(raw: ImportedProjectJSON): StoredProject {
     readmeAndCleanup: Array.isArray(raw.readmeAndCleanup) ? raw.readmeAndCleanup : [],
     reflect: Array.isArray(raw.reflect) ? raw.reflect : [],
     id: crypto.randomUUID(),
+    updatedAt: new Date().toISOString(),
     importedAt: new Date().toISOString().split('T')[0],
     status: 'not_started',
     githubUrl: '',
@@ -72,23 +73,7 @@ function hydrateProject(raw: ImportedProjectJSON): StoredProject {
 }
 
 export function useProjects() {
-  const [projects, setProjects] = useState<StoredProject[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved) as StoredProject[];
-    } catch (err) {
-      console.error('Failed to load projects:', err);
-    }
-    return [];
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-    } catch (err) {
-      console.error('Failed to save projects:', err);
-    }
-  }, [projects]);
+  const [projects, setProjects, saveError] = useLocalData<StoredProject[]>(STORAGE_KEY, []);
 
   const importProject = (raw: ImportedProjectJSON): StoredProject => {
     const hydrated = hydrateProject(raw);
@@ -96,13 +81,9 @@ export function useProjects() {
     return hydrated;
   };
 
-  const loadSampleProject = (): StoredProject => {
-    return importProject(SAMPLE_PROJECT);
-  };
-
   const updateProject = (id: string, patch: Partial<StoredProject>) => {
     setProjects((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...patch } : p))
+      prev.map((p) => (p.id === id ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p))
     );
   };
 
@@ -124,7 +105,7 @@ export function useProjects() {
           : [...current, index];
         const nextStatus: ProjectStatus =
           p.status === 'not_started' && next.length > 0 ? 'in_progress' : p.status;
-        return { ...p, [field]: next, status: nextStatus };
+        return { ...p, updatedAt: new Date().toISOString(), [field]: next, status: nextStatus };
       })
     );
   };
@@ -133,7 +114,7 @@ export function useProjects() {
     setProjects((prev) =>
       prev.map((p) =>
         p.id === id
-          ? { ...p, reflectionAnswers: { ...p.reflectionAnswers, [index]: answer } }
+          ? { ...p, updatedAt: new Date().toISOString(), reflectionAnswers: { ...p.reflectionAnswers, [index]: answer } }
           : p
       )
     );
@@ -148,9 +129,9 @@ export function useProjects() {
   };
 
   return {
+    saveError,
     projects,
     importProject,
-    loadSampleProject,
     updateProject,
     updateStatus,
     toggleChecklist,

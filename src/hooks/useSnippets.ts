@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useLocalData } from './useLocalData';
 import type { SnippetEntry } from '../types';
 
 const SNIPPETS_KEY = 'cloudops_os_snippets_v1';
@@ -28,23 +28,7 @@ const STARTER_SNIPPETS: Omit<SnippetEntry, 'id' | 'createdAt'>[] = [
 ];
 
 export function useSnippets() {
-  const [snippets, setSnippets] = useState<SnippetEntry[]>(() => {
-    try {
-      const saved = localStorage.getItem(SNIPPETS_KEY);
-      if (saved) return JSON.parse(saved) as SnippetEntry[];
-    } catch (err) {
-      console.error('Failed to load snippets:', err);
-    }
-    return [];
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SNIPPETS_KEY, JSON.stringify(snippets));
-    } catch (err) {
-      console.error('Failed to save snippets:', err);
-    }
-  }, [snippets]);
+  const [snippets, setSnippets, saveError] = useLocalData<SnippetEntry[]>(SNIPPETS_KEY, []);
 
   const addSnippet = (entry: Omit<SnippetEntry, 'id' | 'createdAt'>) => {
     const created: SnippetEntry = {
@@ -74,6 +58,7 @@ export function useSnippets() {
   };
 
   return {
+    saveError,
     snippets,
     addSnippet,
     loadStarterPack,

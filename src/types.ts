@@ -27,6 +27,8 @@ export interface StoredProject extends ImportedProjectJSON {
   status: ProjectStatus;
   githubUrl: string;
   localPath?: string;
+  mentorFeedback?: string;
+  updatedAt?: string;
   personalNotes: string;
   checkedRequirements: number[];
   checkedDoneWhen: number[];
@@ -54,10 +56,34 @@ export interface SnippetEntry {
 }
 
 export interface WorkspaceBackup {
+  journey?: Journey;
   schemaVersion: number;
   app: 'CloudOps OS';
   exportedAt: string;
   projects: StoredProject[];
   snippets: SnippetEntry[];
   profile: ProfileSettings;
+}
+
+export interface Session {
+  id: string;
+  date: string;
+  minutes: number;
+  projectId: string;
+  note: string;
+}
+
+export interface Skill {
+  rating: 'Not yet' | 'Partial' | 'Solid';
+  evidence: string;
+  revisit: boolean;
+}
+
+export interface Journey {
+  topicNotes?: Record<string, string>;
+  coveredTopics?: string[];
+  weeklyGoal: number;
+  sessions: Session[];
+  skills: Record<string, Skill>;
+  progressNote: string;
 }

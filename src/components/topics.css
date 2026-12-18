@@ -1,0 +1,52 @@
+
+.topic-browser { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.topic-actions, .topic-location, .topic-location span, .topic-row, .topic-editor footer {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.topic-location, .topic-actions { flex-wrap: wrap; }
+.topic-location { gap: 6px; font-size: 13px; color: var(--muted); }
+.topic-location span { gap: 6px; }
+.topic-location a {
+  width: auto;
+  color: #b1bfd3;
+  padding: 6px 5px;
+  font-size: inherit;
+}
+.topic-location .topic-up { padding: 7px; border: 1px solid var(--border); margin-right: 4px; }
+.topic-location a:hover { color: var(--accent); }
+.topic-location strong { font-weight: 550; color: #eff6ff; padding: 6px 5px; }
+.topic-actions .search { min-width: min(100%, 240px); }
+.topic-directory, .topic-editor { overflow: hidden; }
+.topic-row { padding: 16px 21px; }
+.topic-row + .topic-row { border-top: 1px solid var(--border); }
+.topic-row small { font-size: 12px; }
+.topic-row > small { flex-shrink: 0; }
+.topic-head { font-size: 12px; font-weight: 550; color: var(--muted); background: #192534; justify-content: space-between; }
+a.topic-row:hover, a.topic-row:focus-visible { background: #1a293a; color: var(--accent); outline-offset: -2px; }
+.topic-label { flex: 1; min-width: 0; font-weight: 490; }
+.topic-label small { margin-top: 4px; font-weight: 400; }
+.folder-icon { color: #82bafb; fill: #254e7c; stroke-width: 1.6; }
+.topic-editor .topic-actions { padding: 14px 20px; background: #192534; }
+.topic-editor h2 { font-size: 14px; font-weight: 570; flex: 1; min-width: min(190px, 80%); }
+.topic-editor textarea {
+  display: block;
+  width: 100%;
+  min-height: 48vh;
+  resize: vertical;
+  border-block: 1px solid var(--border);
+  background: #101822;
+  padding: 22px;
+  outline-offset: -2px;
+  font: 14px/1.8 Consolas, monospace;
+}
+.topic-editor footer { justify-content: space-between; padding: 12px 20px; }
+@media(max-width: 640px) {
+  .topic-row, .topic-editor footer, .topic-editor .topic-actions { padding: 14px; gap: 9px; }
+  .topic-location { font-size: 12px; gap: 3px; }
+  .topic-actions .search { flex-basis: 100%; }
+  .topic-label { font-size: 13px; }
+  .topic-row > small { max-width: 70px; text-align: right; }
+  .topic-editor textarea { padding: 15px; }
+}
