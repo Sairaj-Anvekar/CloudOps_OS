@@ -10,6 +10,7 @@ import {
   Download,
 } from 'lucide-react';
 import { useAppData } from './hooks/useAppData';
+import { OverviewDashboard } from './components/OverviewDashboard';
 
 type TabId = 'dashboard' | 'curriculum' | 'projects' | 'progress' | 'settings';
 
@@ -116,17 +117,24 @@ export default function App() {
           </button>
         </header>
 
-        {/* Active View Placeholder */}
+        {/* Active View */}
         <main className="flex-1 p-8 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
-            <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80">
-              <p className="text-sm text-zinc-300">
-                Active Workspace: <span className="font-mono text-sky-400">{activeTab}</span>
-              </p>
-              <p className="text-xs text-zinc-500 mt-1">
-                Loaded {data.topics.length} curriculum areas and {data.projects.length} projects from offline storage.
-              </p>
-            </div>
+            {activeTab === 'dashboard' ? (
+              <OverviewDashboard
+                data={data}
+                onNavigate={(tab) => setActiveTab(tab)}
+              />
+            ) : (
+              <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800/80">
+                <p className="text-sm text-zinc-300">
+                  Active Workspace: <span className="font-mono text-sky-400">{activeTab}</span>
+                </p>
+                <p className="text-xs text-zinc-500 mt-1">
+                  Coming up in the next step.
+                </p>
+              </div>
+            )}
           </div>
         </main>
       </div>
